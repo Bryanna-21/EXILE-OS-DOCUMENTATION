@@ -42,6 +42,28 @@ jobs:
 
           copy_tree("Documentation")
           copy_tree("D4-AUDIT")
+
+          # Archive remaining project/upstream documentation while retaining runtime man pages,
+          # test fixtures, repository policy files, and legally required notices in the source tree.
+          doc_suffixes = {".md", ".mdx", ".rst", ".adoc", ".pdf"}
+          excluded_prefixes = (
+              "Documentation/", "D4-AUDIT/", "EUK-D5-HANDOFF/", "logs/",
+              "Tests/", "Base/usr/share/man/", ".github/"
+          )
+          legal_prefixes = ("LICENSE", "NOTICE", "THIRD_PARTY", "COPYING", "PATENTS")
+          for path in src.rglob("*"):
+              if not path.is_file() or path.suffix.lower() not in doc_suffixes:
+                  continue
+              rel = path.relative_to(src).as_posix()
+              if rel.startswith(excluded_prefixes):
+                  continue
+              if rel in {"README.md", "CONTRIBUTING.md", "SECURITY.md"}:
+                  continue
+              if path.name.upper().startswith(legal_prefixes):
+                  continue
+              target = dst / "source-tree" / rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(path, target)
           root_files = [
               "C5_INTEGRATION_README.txt", "C5_SHA256SUMS.txt",
               "DELIVERY_REPORT.md", "F2-DELIVERY-REPORT.md", "F2-INDEPENDENT-REVIEW.md",
