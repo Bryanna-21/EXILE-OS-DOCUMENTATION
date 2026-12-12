@@ -1,0 +1,115 @@
+name: Import EXILE-OS documentation
+on:
+  push:
+    branches:
+      - migration/exile-os-documentation
+    paths:
+      - .github/workflows/import-documentation.yml
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out documentation repository
+        uses: actions/checkout@v4
+        with:
+          path: docs
+          ref: migration/exile-os-documentation
+      - name: Check out EXILE-OS source
+        uses: actions/checkout@v4
+        with:
+          repository: Bryanna-21/EXILE-OS
+          ref: main
+          path: source
+      - name: Copy documentation and project records
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          src = Path("source")
+          dst = Path("docs")
+
+          def copy_file(rel):
+              a, b = src / rel, dst / rel
+              if a.is_file():
+                  b.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(a, b)
+
+          def copy_tree(rel):
+              a, b = src / rel, dst / rel
+              if a.is_dir():
+                  shutil.copytree(a, b, dirs_exist_ok=True)
+
+          copy_tree("Documentation")
+          root_files = [
+              "C5_INTEGRATION_README.txt", "C5_SHA256SUMS.txt",
+              "DELIVERY_REPORT.md", "F2-DELIVERY-REPORT.md", "F2-INDEPENDENT-REVIEW.md",
+              "FILE_INVENTORY.txt", "G2-MANIFEST.txt", "G2-README.md", "G2-VALIDATION.md",
+              "G3-MANIFEST.txt", "G3-README.md", "G3-VALIDATION.md",
+              "G4-DEPENDENCIES.md", "G4-MANIFEST.txt", "G4-README.md",
+              "G4-SHA256SUMS.txt", "G4-TEST-RESULTS.md", "G4-VALIDATION.md",
+              "G5-ABI.md", "G5-ARCHITECTURE.md", "G5-AUDIT.md", "G5-DEPENDENCIES.md",
+              "G5-MANIFEST.txt", "G5-README.md", "G5-SECURITY-MODEL.md",
+              "G5-SHA256SUMS.txt", "G5-TEST-RESULTS.md", "G5-VALIDATION.md",
+              "H2-VALIDATION-REPORT.md", "H3_ARCHITECTURE.md", "H3_REPOSITORY_INTEGRATION.md",
+              "H3_SHA256SUMS.txt", "INTEGRATION.md", "MISSION_B_INTEGRATION_README.txt",
+              "README_FIRST.md", "README_FIRST.txt", "REPORT.md", "SHA256SUMS.txt",
+              "SOURCE_SHA256SUMS.txt", "VALIDATION.md"
+          ]
+          for rel in root_files:
+              copy_file(rel)
+
+          for rel in [
+              "D4-AUDIT/CHANGE_INVENTORY.md",
+              "D4-AUDIT/D3_SOURCE_SHA256SUMS.txt",
+              "D4-AUDIT/TOOLCHAIN_IDENTITY.txt",
+              "D4-AUDIT/VERIFICATION_RESULTS.md",
+              "D4-AUDIT/verification",
+              "D4-AUDIT/d4-irq-fxsr-host-tests",
+              "D4-AUDIT/d4-irq-fxsr-host-tests-gnu",
+          ]:
+              p = src / rel
+              if p.is_dir():
+                  copy_tree(rel)
+              else:
+                  copy_file(rel)
+
+          for rel in [
+              "EUK-D5-HANDOFF/HANDOFF-README.md",
+              "EUK-D5-HANDOFF/brief",
+              "EUK-D5-HANDOFF/logs",
+              "EUK-D5-HANDOFF/report/D5-DELIVERY-REPORT.md",
+              "EUK-D5-HANDOFF/report/SECTION-AI-CONTINUATION.txt",
+              "EUK-D5-HANDOFF/source/BASE_COMMIT.txt",
+              "EUK-D5-HANDOFF/source/D5-modified-files.diff",
+              "EUK-D5-HANDOFF/SHA256SUMS.txt",
+          ]:
+              p = src / rel
+              if p.is_dir():
+                  copy_tree(rel)
+              else:
+                  copy_file(rel)
+
+          copy_tree("logs")
+          (dst / "MIGRATION_INDEX.md").write_text(
+              "# EXILE-OS documentation migration\n\n"
+              "Imported from the EXILE-OS main branch revision checked out by this workflow.\n\n"
+              "- Documentation/: project and inherited upstream documentation, diagrams, and references.\n"
+              "- Root-level records: project delivery reports, audits, manifests, validation summaries, and checksums.\n"
+              "- D4-AUDIT/: audit and verification evidence only; embedded source snapshots and backup code remain in EXILE-OS.\n"
+              "- EUK-D5-HANDOFF/: specifications, reports, provenance, and logs; generated build outputs are excluded.\n"
+              "- logs/: recorded project test and boot logs.\n\n"
+              "Executable source, build/test infrastructure, CI, runtime resources, and legal notices remain in EXILE-OS.\n",
+              encoding="utf-8"
+          )
+          PY
+      - name: Commit imported documentation
+        run: |
+          cd docs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Documentation D4-AUDIT EUK-D5-HANDOFF logs MIGRATION_INDEX.md *.md *.txt
+          git diff --cached --quiet || git commit -m "Import EXILE-OS documentation and project records"
+          git push origin migration/exile-os-documentation
