@@ -42,6 +42,28 @@ jobs:
 
           copy_tree("Documentation")
           copy_tree("D4-AUDIT")
+
+          # Archive remaining project/upstream documentation while retaining runtime man pages,
+          # test fixtures, repository policy files, and legally required notices in the source tree.
+          doc_suffixes = {".md", ".mdx", ".rst", ".adoc", ".pdf"}
+          excluded_prefixes = (
+              "Documentation/", "D4-AUDIT/", "EUK-D5-HANDOFF/", "logs/",
+              "Tests/", "Base/usr/share/man/", ".github/"
+          )
+          legal_prefixes = ("LICENSE", "NOTICE", "THIRD_PARTY", "COPYING", "PATENTS")
+          for path in src.rglob("*"):
+              if not path.is_file() or path.suffix.lower() not in doc_suffixes:
+                  continue
+              rel = path.relative_to(src).as_posix()
+              if rel.startswith(excluded_prefixes):
+                  continue
+              if rel in {"README.md", "CONTRIBUTING.md", "SECURITY.md"}:
+                  continue
+              if path.name.upper().startswith(legal_prefixes):
+                  continue
+              target = dst / "source-tree" / rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(path, target)
           root_files = [
               "C5_INTEGRATION_README.txt", "C5_SHA256SUMS.txt",
               "DELIVERY_REPORT.md", "F2-DELIVERY-REPORT.md", "F2-INDEPENDENT-REVIEW.md",
@@ -98,9 +120,10 @@ jobs:
               "Imported from the EXILE-OS main branch revision checked out by this workflow.\n\n"
               "- Documentation/: project and inherited upstream documentation, diagrams, and references.\n"
               "- Root-level records: project delivery reports, audits, manifests, validation summaries, and checksums.\n"
-              "- D4-AUDIT/: audit and verification evidence only; embedded source snapshots and backup code remain in EXILE-OS.\n"
+              "- D4-AUDIT/: complete historical audit archive, including source snapshots, backups, scripts, and verification logs.\n"
               "- EUK-D5-HANDOFF/: specifications, reports, provenance, and logs; generated build outputs are excluded.\n"
-              "- logs/: recorded project test and boot logs.\n\n"
+              "- logs/: recorded project test and boot logs.\n"
+              "- source-tree/: remaining Markdown/PDF guides and READMEs, preserving their original paths.\n\n"
               "Executable source, build/test infrastructure, CI, runtime resources, and legal notices remain in EXILE-OS.\n",
               encoding="utf-8"
           )
@@ -110,6 +133,6 @@ jobs:
           cd docs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Documentation D4-AUDIT EUK-D5-HANDOFF logs MIGRATION_INDEX.md *.md *.txt
+          git add Documentation D4-AUDIT EUK-D5-HANDOFF logs source-tree MIGRATION_INDEX.md *.md *.txt
           git diff --cached --quiet || git commit -m "Import EXILE-OS documentation and project records"
           git push origin migration/exile-os-documentation
