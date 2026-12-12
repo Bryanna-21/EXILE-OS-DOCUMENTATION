@@ -41,6 +41,7 @@ jobs:
                   shutil.copytree(a, b, dirs_exist_ok=True)
 
           copy_tree("Documentation")
+          copy_tree("D4-AUDIT")
           root_files = [
               "C5_INTEGRATION_README.txt", "C5_SHA256SUMS.txt",
               "DELIVERY_REPORT.md", "F2-DELIVERY-REPORT.md", "F2-INDEPENDENT-REVIEW.md",
