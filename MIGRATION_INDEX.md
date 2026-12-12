@@ -1,0 +1,11 @@
+# EXILE-OS documentation migration
+
+Imported from the EXILE-OS main branch revision checked out by this workflow.
+
+- Documentation/: project and inherited upstream documentation, diagrams, and references.
+- Root-level records: project delivery reports, audits, manifests, validation summaries, and checksums.
+- D4-AUDIT/: audit and verification evidence only; embedded source snapshots and backup code remain in EXILE-OS.
+- EUK-D5-HANDOFF/: specifications, reports, provenance, and logs; generated build outputs are excluded.
+- logs/: recorded project test and boot logs.
+
+Executable source, build/test infrastructure, CI, runtime resources, and legal notices remain in EXILE-OS.
