@@ -98,7 +98,7 @@ jobs:
               "Imported from the EXILE-OS main branch revision checked out by this workflow.\n\n"
               "- Documentation/: project and inherited upstream documentation, diagrams, and references.\n"
               "- Root-level records: project delivery reports, audits, manifests, validation summaries, and checksums.\n"
-              "- D4-AUDIT/: audit and verification evidence only; embedded source snapshots and backup code remain in EXILE-OS.\n"
+              "- D4-AUDIT/: complete historical audit archive, including source snapshots, backups, scripts, and verification logs.\n"
               "- EUK-D5-HANDOFF/: specifications, reports, provenance, and logs; generated build outputs are excluded.\n"
               "- logs/: recorded project test and boot logs.\n\n"
               "Executable source, build/test infrastructure, CI, runtime resources, and legal notices remain in EXILE-OS.\n",
