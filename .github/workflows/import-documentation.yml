@@ -81,6 +81,7 @@ jobs:
               "EUK-D5-HANDOFF/logs",
               "EUK-D5-HANDOFF/report/D5-DELIVERY-REPORT.md",
               "EUK-D5-HANDOFF/report/SECTION-AI-CONTINUATION.txt",
+              "EUK-D5-HANDOFF/report/EUK-D5-process-scheduling.zip",
               "EUK-D5-HANDOFF/source/BASE_COMMIT.txt",
               "EUK-D5-HANDOFF/source/D5-modified-files.diff",
               "EUK-D5-HANDOFF/SHA256SUMS.txt",
