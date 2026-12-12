@@ -3,8 +3,6 @@ on:
   push:
     branches:
       - migration/exile-os-documentation
-    paths:
-      - .github/workflows/import-documentation.yml
 permissions:
   contents: write
 jobs:
