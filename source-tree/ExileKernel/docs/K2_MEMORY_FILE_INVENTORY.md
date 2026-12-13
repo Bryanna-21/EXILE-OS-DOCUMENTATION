@@ -19,7 +19,7 @@ image; the default boot entry and protected Kernel/ content remain unchanged.
 
 ## Active-root integration files
 
-- `src/e3/vm/space.rs`: validated borrowed U2 root-template import and E3-owned teardown boundary.
+- `src/e3/vm/space.rs`: validated borrowed U2 root-template import, loaded-root teardown guard and H2-handoff rejection.
 - `src/e3/vm/audit.rs`: verifies shared root entries without counting their page tables as E3-owned.
 - `src/e3/vm/map.rs` and `src/e3/vm/huge_page.rs`: reserve the shared identity PML4 slot from user mappings.
 - `src/u2/boot_adapter.rs`: scoped H2 owner borrow for the E3 H2FrameSource.
