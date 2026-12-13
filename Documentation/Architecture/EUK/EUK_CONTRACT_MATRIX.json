@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "status": "architecture_contract_not_runtime_evidence",
+  "repository": "Bryanna-21/EXILE-OS",
+  "documentation_repository": "Bryanna-21/EXILE-OS-DOCUMENTATION",
+  "architecture": "independent Rust no_std x86_64 hybrid kernel",
+  "constraints": {
+    "no_cargo_manifest_in_kernel": true,
+    "no_serenity_kernel_dependency": true,
+    "default_boot_path_changes_require_approval": true,
+    "kernel_runtime_source_is_out_of_scope_for_this_documentation_change": true
+  },
+  "contracts": [
+    {
+      "id": "EUK-SVC-SUPERVISION",
+      "document": "EUK_SERVICE_SUPERVISION.md",
+      "owner": "user-space service supervisor",
+      "depends_on": ["K2-SCHED", "K2-TRAP", "K3-PROC", "K3-ABI", "K3-IPC"],
+      "acceptance": ["dependency_cycle_rejection", "readiness_timeout", "crash_loop_quarantine", "restart_identity_rotation", "capability_revocation"]
+    },
+    {
+      "id": "EUK-SVC-PROTOCOL",
+      "document": "EUK_SERVICE_PROTOCOL.md",
+      "owner": "user-space service IPC contract",
+      "depends_on": ["K2-MEM", "K2-TRAP", "K3-ABI", "K3-IPC"],
+      "acceptance": ["bounded_message_validation", "version_negotiation", "stale_endpoint_rejection", "capability_transfer_authorization", "cancel_timeout_race"]
+    },
+    {
+      "id": "EUK-DRIVER-SERVICE",
+      "document": "EUK_DRIVER_SERVICE_CONTRACT.md",
+      "owner": "device manager and isolated driver services",
+      "depends_on": ["K2-TRAP", "K3-PROC", "K3-ABI", "K4-SMP", "K4-DEV"],
+      "acceptance": ["mmio_admission", "irq_ownership", "dma_quiescence", "iommu_or_trusted_exclusion", "crash_and_hot_remove_containment"]
+    },
+    {
+      "id": "EUK-EXECUTION",
+      "document": "EUK_EXECUTION_CONTRACT.md",
+      "owner": "kernel process and thread lifecycle",
+      "depends_on": ["K2-MEM", "K2-TRAP", "K2-SCHED", "K3-PROC"],
+      "acceptance": ["transactional_process_creation", "validated_user_entry", "fault_isolation", "cross_cpu_teardown", "complete_reclamation"]
+    },
+    {
+      "id": "EUK-BOOT-TRUST",
+      "document": "EUK_BOOT_TRUST_CHAIN.md",
+      "owner": "firmware loader and update/recovery policy",
+      "depends_on": ["trusted_platform_anchor", "cryptographic_verifier", "monotonic_rollback_state", "crash_consistent_storage"],
+      "acceptance": ["signature_rejection_matrix", "key_rotation", "anti_rollback", "power_loss_injection", "trusted_recovery"]
+    },
+    {
+      "id": "EUK-VALIDATION",
+      "document": "EUK_VALIDATION_MATRIX.md",
+      "owner": "release engineering",
+      "depends_on": ["all_subsystem_acceptance_records"],
+      "acceptance": ["commit_bound_evidence", "environment_recording", "honest_evidence_classification", "release_gate_enforcement"]
+    }
+  ],
+  "release_policy": {
+    "release_authorized": false,
+    "reason": "This matrix is an architecture and evidence contract, not proof of implementation or release readiness."
+  }
+}
