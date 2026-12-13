@@ -13,7 +13,7 @@ The two authoritative repositories were inspected by their Git trees and key arc
 - The code repository tree contained 21,276 entries at the inspected baseline.
 - The documentation repository tree contained 1,669 entries, including 1,019 Markdown/text/JSON/YAML files.
 - The EUK K1 subsystem matrix contains **30 subsystem records**. These are subsystem inventory entries, not 30 independent roadmaps.
-- The EUK K1 dependency register contains **9 milestone nodes** (K1, K2-MEM, K2-TRAP, K2-SCHED, K3-PROC, K3-ABI, K4-SMP, K4-DEV, K5-REL and DEBUG; K1 is the predecessor baseline, not a new implementation task).
+- The EUK K1 dependency register contains **9 milestone nodes** (K2-MEM, K2-TRAP, K2-SCHED, K3-PROC, K3-ABI, K4-SMP, K4-DEV, K5-REL and DEBUG), plus K1 as their predecessor baseline.
 - The EUK roadmap describes **8 sequential milestone gates**.
 - The non-kernel roadmap defines phases 0–7 and the milestone table defines M0–M7 plus M1b.
 - The documentation repository does **not** expose an authoritative index enumerating 72 distinct development roadmaps, their IDs, titles and dependencies.
