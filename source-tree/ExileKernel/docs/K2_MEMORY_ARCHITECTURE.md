@@ -40,7 +40,8 @@ kernel image), validates their flags and physical bounds, and installs them as b
 entries in a fresh E3 root. E3 owns only its root and its own user page tables; it never releases
 the shared U2 subtrees. The probe maps a user leaf in a separate PML4 slot, loads the E3 root into
 CR3, verifies writes through the user virtual address and the identity alias, unmaps with local
-INVLPG, restores the U2 root, and only then tears down E3-owned tables and leases. This is the
+INVLPG, restores the U2 root, clears the explicit loaded-root state, and only then tears down E3-owned
+tables and leases. E3 refuses teardown or H2 handoff while its root is marked loaded. This is the
 first live CR3 acceptance for E3; the earlier inactive-root fault sweep remains separate.
 
 The live E3 probe is BSP-only and QEMU-only. It does not provide remote TLB shootdown or a
