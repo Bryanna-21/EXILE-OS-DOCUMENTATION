@@ -24,8 +24,9 @@
 | LOCKDOWN_RECOVERY.md | Containment/recovery requirements |
 | RELEASE_CHECKLIST.md | Review/publication gates |
 | CHANGELOG.md | F7 changes and baseline |
+| MANIFEST.md | This file inventory |
 
-**Total:** 22 Markdown files.  
+**Total:** 23 Markdown files.  
 **Source repository:** EXILE-OS.  
 **Documentation repository:** EXILE-OS-DOCUMENTATION.  
 **Code changes:** none.  

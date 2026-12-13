@@ -1,0 +1,30 @@
+name: GUARDIAN F7 Documentation Validation
+
+on:
+  pull_request:
+    paths:
+      - "Documentation/GUARDIAN/F7-SECURITY-RELEASE/**"
+      - "scripts/validate_guardian_f7_docs.py"
+      - ".github/workflows/guardian-f7-docs.yml"
+  push:
+    branches:
+      - main
+      - "docs/guardian-f7-security-release-2026-12-13"
+    paths:
+      - "Documentation/GUARDIAN/F7-SECURITY-RELEASE/**"
+      - "scripts/validate_guardian_f7_docs.py"
+      - ".github/workflows/guardian-f7-docs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out documentation
+        uses: actions/checkout@v4
+      - name: Compile validator
+        run: python3 -m py_compile scripts/validate_guardian_f7_docs.py
+      - name: Validate F7 dossier
+        run: python3 scripts/validate_guardian_f7_docs.py
