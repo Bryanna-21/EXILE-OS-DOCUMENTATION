@@ -1,0 +1,28 @@
+name: EUK architecture documentation
+
+on:
+  pull_request:
+    paths:
+      - "Documentation/Architecture/EUK/**"
+      - "scripts/validate_euk_architecture.py"
+      - ".github/workflows/euk-architecture-docs.yml"
+  push:
+    branches:
+      - main
+      - "delivery/euk-architecture-userspace-foundation-2026-12-13"
+    paths:
+      - "Documentation/Architecture/EUK/**"
+      - "scripts/validate_euk_architecture.py"
+      - ".github/workflows/euk-architecture-docs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out documentation
+        uses: actions/checkout@v4
+      - name: Validate EUK architecture bundle
+        run: python3 scripts/validate_euk_architecture.py
