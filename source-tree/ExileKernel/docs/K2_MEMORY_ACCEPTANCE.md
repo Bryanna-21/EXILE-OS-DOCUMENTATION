@@ -21,6 +21,7 @@ diagnostic plus the expected `isa-debug-exit` status:
 
 - default Multiboot: exit 33 and `EUK BOOT_OK`;
 - high-half plus U3: exit 33 and `EUK: U3 selftest ok`;
+- high-half plus E3 self-test: on both `pc` and `q35`, exit 33 after E3 inherits the verified U2 identity/kernel root entries, loads its own root into CR3, accesses a user mapping and its identity alias, unmaps with local INVLPG, restores U2 CR3, and tears down; serial marker `EUK VM: active E3 CR3 map/unmap OK`;
 - high-half text write, rodata write, and data execution: expected fault exit 35;
 - U2 stack guard and U3 stack-overflow guard: expected fault exit 35.
 
@@ -30,5 +31,6 @@ QEMU boot evidence and must pass before the emulator matrix runs.
 
 ## Out of scope
 
-Arbitrary region protection changes, process-owned address spaces, user-mode execution, remote
-TLB shootdown, SMP, UEFI high-half activation, and AArch64 remain outside K2-MEM.
+General-purpose process-owned address spaces, ring-3 execution, remote TLB shootdown, SMP, UEFI
+high-half activation, and AArch64 remain outside K2-MEM. The active E3 probe is BSP-only QEMU
+evidence; it does not establish physical-hardware or multicore safety.
