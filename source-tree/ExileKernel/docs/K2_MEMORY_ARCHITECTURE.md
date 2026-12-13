@@ -6,9 +6,9 @@ K2-MEM is the first implementation slice of K2. It integrates the existing H1/H2
 layers with the live U2 page-table root and U3 guarded-stack lifecycle. It does not introduce a
 second physical allocator, page-table writer, or reclamation authority.
 
-The supported hardware path remains x86-64, BSP-only, Multiboot, and explicitly selected with
-`--high-half --u3`. The default Multiboot boot path is unchanged. UEFI, SMP, process address
-spaces, and user-mode admission are outside this milestone.
+The supported path remains x86-64, BSP-only, Multiboot, and explicitly selected with
+`--high-half`. The default Multiboot boot path is unchanged. UEFI, SMP, process address spaces,
+and user-mode admission are outside this milestone.
 
 ## Ownership contract
 
@@ -32,8 +32,19 @@ permissions, direct-map exclusions, and genuinely absent guard translations.
 
 U3 uses the live U2 root to map writable, non-executable stack pages while leaving each guard
 page absent. It exercises stack creation, destruction, slot reuse, stale/double-destroy rejection,
-and outstanding-resource accounting. This is the live map/unmap/reclaim path delivered here;
-it is deliberately not presented as a general user-process VM API.
+and outstanding-resource accounting.
+
+The opt-in E3 active-root probe runs after U2 high-half activation. It captures the active U2
+supervisor-only identity entry and the three kernel PML4 entries (direct map, kernel stacks and
+kernel image), validates their flags and physical bounds, and installs them as borrowed shared
+entries in a fresh E3 root. E3 owns only its root and its own user page tables; it never releases
+the shared U2 subtrees. The probe maps a user leaf in a separate PML4 slot, loads the E3 root into
+CR3, verifies writes through the user virtual address and the identity alias, unmaps with local
+INVLPG, restores the U2 root, and only then tears down E3-owned tables and leases. This is the
+first live CR3 acceptance for E3; the earlier inactive-root fault sweep remains separate.
+
+The live E3 probe is BSP-only and QEMU-only. It does not provide remote TLB shootdown or a
+process-owned address-space API, and it is not physical-hardware acceptance.
 
 ## Failure semantics
 
@@ -52,6 +63,7 @@ it is deliberately not presented as a general user-process VM API.
 ## Explicit limits
 
 This milestone does not claim a general-purpose map/protect/unmap API for arbitrary regions,
-remote TLB shootdown, SMP safety, ring-3 isolation, AArch64, or physical-hardware validation.
+remote TLB shootdown, SMP safety, process isolation, ring-3 admission, AArch64, or
+physical-hardware validation.
 Those remain separate dependencies and evidence requirements. K2-TRAP and K2-SCHED must not be
 started as active boot integrations until their predecessor contracts are independently proven.
