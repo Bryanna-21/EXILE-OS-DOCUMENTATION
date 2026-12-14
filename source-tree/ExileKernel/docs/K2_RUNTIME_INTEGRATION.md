@@ -20,7 +20,9 @@ The timer IRQ handler:
 
 Threads reach preempt_point_irqsafe at explicit thread-context points after the interrupt has returned. The switch path uses the existing KernelSlot, scheduler, KThreadStacks, context-switch assembly and switch-completion protocol. Stack reclamation remains deferred until the incoming thread has completed the switch.
 
-The QEMU test runs two CPU-bound workers. Their MXCSR control state is deliberately different (distinct rounding-control values); the FXSAVE64/FXRSTOR64 callbacks must preserve each thread's FPU state across timer-driven switches, and each worker checks its original control value after being switched out and resumed. The idle thread reaps terminated workers only after they are off-CPU, then masks/stops the timer and deregisters its IRQ handler.
+The QEMU test runs two CPU-bound workers. Each worker sets a distinct MXCSR value and a distinct x87 control word (precision/rounding control). The FXSAVE64/FXRSTOR64 callbacks must preserve both pieces of architectural control state across timer-driven switches; each worker checks its original values after being switched out and resumed. The QEMU success marker is emitted only after both workers pass both checks. The idle thread reaps terminated workers only after they are off-CPU, then masks/stops the timer and deregisters its IRQ handler.
+
+The current K2 candidate adds explicit x87 control-word assertions to the existing MXCSR test. The euk-k2-runtime.yml workflow must pass on the candidate before this expanded evidence is considered accepted.
 
 ## Safety and limitations
 
