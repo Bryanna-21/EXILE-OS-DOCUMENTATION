@@ -97,13 +97,13 @@ J1–J5 device interrupt ownership and routing depend on the interrupt/device fo
 
 ## 7. Immediate execution queue
 
-1. Preserve the K2-MEM evidence from #220: E3 host/no_std, H2 ownership, combined U2/U3, inactive-root rollback/fault-sweep and active-root E3 map/unmap on pc/q35 passed; #220 remains unmerged while native/full/SMP/J3 validation completes. K2 trap/IRQ/scheduler/FPU and controller-specific APIC/IOAPIC/HPET/IRQ teardown evidence remain separate.
+1. Preserve the K2-MEM evidence from #220: E3 host/no_std, H2 ownership, combined U2/U3, inactive-root rollback/fault-sweep and active-root E3 map/unmap on pc/q35 passed; #220 remains unmerged while native/full/SMP validation completes. K2 trap/IRQ/scheduler/FPU and controller-specific APIC/IOAPIC/HPET/IRQ teardown evidence remain separate.
 2. Complete K3 on #223: pass current per-thread stack/CR3/TSS and ring-3 negative SEND QEMU checks; extend ring-3 cancellation/timeout/revocation and complete resource reclamation.
 3. Complete K4-SMP and K4-DEV runtime acceptance: cross-CPU process/thread teardown, AP offline/recovery, device/MMIO/IRQ ownership and DMA/IOMMU policy where supported.
-5. Deliver at least one independently running user-space service with capability-limited IPC and safe termination/revocation.
-6. Implement K5 verified-boot cryptography, key lifecycle, anti-rollback storage, durable recovery and reproducible release evidence only after K3/K4 prerequisites are accepted.
-7. Audit remaining B/C/D/F/G/H/I/U/GUARDIAN and non-kernel roadmaps against current mainline source/tests; append exact records and dependencies.
-8. Reconcile the missing authoritative 72-roadmap catalog. Do not claim the 72-roadmap program is fully inspected until every source roadmap has a unique ID and a recorded status.
+4. Deliver at least one independently running user-space service with capability-limited IPC and safe termination/revocation.
+5. Implement K5 verified-boot cryptography, key lifecycle, anti-rollback storage, durable recovery and reproducible release evidence only after K3/K4 prerequisites are accepted.
+6. Audit remaining B/C/D/F/G/H/I/U/GUARDIAN and non-kernel roadmaps against current mainline source/tests; append exact records and dependencies.
+7. Reconcile the missing authoritative 72-roadmap catalog. Do not claim the 72-roadmap program is fully inspected until every source roadmap has a unique ID and a recorded status.
 
 ## 8. Protected architecture rules
 
