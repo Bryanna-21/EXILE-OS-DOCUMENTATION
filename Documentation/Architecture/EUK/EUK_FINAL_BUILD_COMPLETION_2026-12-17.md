@@ -40,14 +40,28 @@ The final-completion branch is now included in the existing K2 memory, K2 trap/s
 - Current-main K5 Release Readiness run `49901178975`: PASS for policy, no_std, focused tests and reproducible build checks; cryptographic and durable platform blockers remain.
 - Current-main K7 inventory run `49901179052`: PASS for inventory classification; certification remains BLOCKED with explicit predecessor/evidence blockers.
 
-The latest K2 runtime, K3, K4, K-SERVICE, K6 and K7 reruns on the final-completion branch were queued or in progress when this report was prepared. Their results must be read from the linked GitHub Actions runs; no pending run is represented as a pass.
+## Final-completion branch regression results
+
+Working branch head at package-workflow creation: `5a0063dc0ed7d5c17515e1170561c13c443dd100`.
+
+- K2 memory ownership and protection: workflow `49906793807` PASS. Active-root E3 mapping and U2/U3 fault tests passed on pc/q35; the manifest records K2 QEMU lifecycle acceptance while retaining the physical-hardware exclusion.
+- K2 trap and scheduler: workflow `49906787445` PASS. Combined trap, IRQ, IOAPIC timer delivery, IRQ-return preemption and FPU-context checks passed on pc/q35. The K2 runtime manifest records the run.
+- K3 user execution: workflow `49906772023` PASS. The updated manifest records pc/q35 one- and two-vCPU ring-3 execution, D5 process isolation/reclamation, D6 IPC, fault containment, timer-driven IPC timeout, cancellation, capability-handle revocation and remote TLB acknowledgement before reclaim. K3 remains unaccepted because AP process scheduling/migration, exhaustive multi-process stress, invalid-syscall coverage and physical-hardware evidence are incomplete.
+- K-SERVICE: workflow `49906772037` PASS. The static two-process ring-3 EchoService fixture and directory/IPC policy checks passed on pc/q35. This does not satisfy generic arbitrary-service startup, general service syscalls or production restart supervision.
+- K4: workflow `49907143690` PASS for the K4 host/no_std boundary. The K4 manifest now separately records the focused two-vCPU remote-TLB/process-reclaim evidence from K3 QEMU run `49905221604`. AP offline/recovery, device/IOMMU enforcement and physical-hardware acceptance remain incomplete.
+- K6: workflow `49907143701` PASS as a fail-closed integration gate; activation was denied because predecessor acceptance is incomplete.
+- K7: workflow `49907143736` PASS as an evidence-inventory audit; certification remains BLOCKED, with 21 explicit blockers at that revision.
+- K5: workflow `49904962971` PASS for the K5 Rust policy tests, no_std metadata compile and reproducible-build check. The later K1–J4 predecessor-audit integration run was still queued when this report was last updated; no pass is inferred for that pending rerun.
+- Full repository validation, native build, host unit tests and lint were triggered on the final branch head. Runs `49907381999`, `49907381935`, `49907364733` and `49907381944` were in progress or queued when checked. They must be checked for their final conclusions before release.
+
+The repository now has a dedicated source-package workflow, `.github/workflows/euk-final-build-package.yml`, which builds a ZIP containing every changed source/configuration file, the complete patch from the recorded base, a file inventory and SHA-256 checksums. The package is published as a GitHub Actions artifact; it is not treated as complete until that workflow succeeds and the artifact is verified.
 
 ## Remaining acceptance blockers
 
-1. K2 full active-root and integrated trap/scheduler current-main pc/q35 acceptance.
-2. K3 complete live cancellation/timeout/revocation and fault/exit stress, AP process scheduling/migration and physical-hardware evidence.
+1. K2 physical-hardware acceptance and any per-CPU timer claims beyond the explicitly tested BSP K2 runtime remain unaccepted.
+2. K3 AP process scheduling/migration, exhaustive multi-process stress, invalid-syscall coverage and physical-hardware evidence.
 3. K4 AP offline/recovery, cross-CPU teardown stress, real IRQ/DMA/IOMMU enforcement or approved trusted-device exclusion, isolated driver lifecycle and physical-hardware evidence.
-4. K-SERVICE generic production ELF startup, general user ABI for directory/connect/accept/IPC, concrete D5/K4 restart respawner, repeated crash/restart cleanup, and pc/q35 runtime acceptance.
+4. K-SERVICE generic production ELF startup, general user ABI for directory/connect/accept/IPC, concrete D5/K4 restart respawner, repeated crash/restart cleanup and physical-hardware evidence.
 5. K5 independently reviewed production signature verification, provisioned trust anchors, durable anti-rollback, durable transactional update/recovery and hardware power-loss testing.
 6. K6 integrated runtime acceptance after all predecessor gates pass.
 7. K7 retained evidence artifacts for every category, independent security review and physical-hardware certification.
