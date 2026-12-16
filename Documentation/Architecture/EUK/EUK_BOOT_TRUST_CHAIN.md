@@ -68,3 +68,19 @@ Changing keys or version policy requires authenticated operator action and an au
 ## 8. Current evidence boundary
 
 See [BootIntegrity.md](../../BootIntegrity.md), K5 release-readiness documentation, and the K5 manifest for actual status. Package signing, signed manifests, or a successful boot test must not be represented as proof of a fully authenticated kernel boot chain. Release authorization remains blocked until the trust anchor, anti-rollback primitive, update recovery, reproducibility, security review, and hardware evidence are accepted.
+
+## 9. K5 signed-statement and cleanup contract (2026-12-17)
+
+The K5 authentication boundary now defines one canonical, allocation-free signed statement. A reviewed streaming SHA-256 provider must process these byte parts in this exact order:
+
+1. Domain tag: `EXILE-EUK-K5-IMAGE-V1\0`.
+2. Image security version as an unsigned 64-bit little-endian value.
+3. Exact image length as an unsigned 64-bit little-endian value.
+4. The 16-byte signing-key identifier.
+5. The exact image bytes.
+
+This binds version and key identity to the signature, preventing a valid signature over unchanged image bytes from being replayed with substituted version/key metadata. Update-slot verification must recompute this complete statement from the receipt; comparing image bytes alone is insufficient.
+
+The update transaction also distinguishes a failed cleanup from a completed abort. If staging or verification fails and the inactive slot cannot be discarded, state becomes `CleanupRequired`; the operation returns `RollbackFailed`, and cleanup must be retried before the transaction can be considered aborted. A failed discard is never silently converted into `Aborted`.
+
+**Important limit:** these are authentication and transaction contracts plus regression tests. The K5 repository still has no reviewed production signature-verification provider, no provisioned production trust root, and no durable TPM/UEFI anti-rollback or update backend. The test hash/signature doubles are not production cryptography. K5 release authorization remains false.
