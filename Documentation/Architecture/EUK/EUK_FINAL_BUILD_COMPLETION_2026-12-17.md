@@ -76,3 +76,14 @@ The repository now has a dedicated source-package workflow, `.github/workflows/e
 - K6 and K7 remain fail-closed.
 - No merge to `main` was performed.
 - Physical-hardware acceptance is not claimed.
+
+
+## Final source package integrity
+
+- Source branch head: `f63d7480009b6e58a221ae7c6ccf49d3d808ab0a`.
+- Main base remains: `534b034b0d7e4a3e01c77949d8725c9c3663c18a`.
+- Package: `EXILE-OS-FINAL-BUILD-COMPLETION.zip`.
+- SHA-256: `23fb39aae9520a8a28d4b5aaad60d51968633b209e4bc33b064f4f51a18cf058`.
+- Contains all 29 changed source/configuration files, a binary-safe base-to-branch patch, changed-file inventory, README_FIRST and per-file SHA-256 checksums.
+- ZIP integrity test passed; all 33 internal file checksums passed; patch reverse-check against the packaged source snapshot passed; no duplicate archive paths and no Kernel/ paths were included.
+- The package is an implementation slice, not a declaration that all EUK milestones or hardware acceptance are complete.
