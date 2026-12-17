@@ -4,7 +4,7 @@
 
 - Code repository: `Bryanna-21/EXILE-OS`
 - Code branch: `migration/omni-batch11-cross-space-followup-2026-12-17`
-- Verified code commit: `b563290feaf1c99f6966220271eaaebab768bb1a`
+- Verified code commit: `5f7846b4e91d8d3b69a2241ae2ad0552ab6f66b3`
 - GitHub Actions run: [OMNI Migration Validation #51](https://github.com/Bryanna-21/EXILE-OS/actions/runs/50003170192)
 - Result: **success** for all three jobs.
 
