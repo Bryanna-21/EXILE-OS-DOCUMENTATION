@@ -41,8 +41,8 @@ The 122-file subset requested for Batches 2–6 and 9–11 is present: 12 + 16 +
 - The original `Meta/Experiments/OMNI-Kernel-Batch-2` through `Batch-10` trees remain available in the code repository.
 - Every manifest-listed non-documentation file for Batches 2–10 was found in the corresponding `OMNI-Kernel/OMNI-Kernel-Batch-N/` integration directory.
 - A Git blob comparison found the integration copies identical to their original source copies for Batches 2–6 and 10.
-- The integration work intentionally changes five Batch 7 files, eight Batch 8 files, and one Batch 9 test file. The original `Meta/Experiments` source trees remain unchanged. These 14 differences are integration deltas, not unexplained missing files.
-- All Markdown files listed by the Batch 2–10 manifests were found in the documentation repository under `source-tree/Meta/Experiments/OMNI-Kernel-Batch-N/`. The Batch 11 documentation set is also present under `source-tree/Meta/Experiments/OMNI-Kernel-Batch-11/docs/`.
+- The integration work intentionally changes five Batch 7 files, eight Batch 8 files, one Batch 9 test file, and two Batch 11 files (`Cargo.toml` and `src/lib.rs`). The original `Meta/Experiments` source trees remain unchanged. These 16 differences are integration deltas, not unexplained missing files.
+- For Batch 11, all 18 source files exist in the original `Meta/Experiments` tree; 16 match the integration copy by Git blob SHA, while the two differences are integration dependency/documentation changes. All Markdown files listed by the Batch 2–10 manifests were found in the documentation repository under `source-tree/Meta/Experiments/OMNI-Kernel-Batch-N/`. The Batch 11 documentation set is also present under `source-tree/Meta/Experiments/OMNI-Kernel-Batch-11/docs/`.
 - **Integrity gap:** the current Batch 11 code snapshot has 18 files but no tracked `manifest.json`. Therefore its original package-level checksums/provenance cannot yet be independently reconciled. Do not invent or silently substitute an original manifest. A separately labelled repository-snapshot manifest can be generated if the original package manifest is unavailable.
 
 This audit establishes file presence and Git-blob equality where stated. It does not claim that every original archive checksum or byte-size entry has been revalidated.
@@ -61,7 +61,7 @@ The independent OMNI build is real and no longer merely a hosted model, but it i
 
 ## Remaining work, in dependency order
 
-1. Recover the original Batch 11 package manifest or create a clearly labelled repository-snapshot manifest with hashes of the 18 tracked files; preserve provenance distinctions.
+1. Recover the original Batch 11 delivery archive/manifest, or create a separately labelled repository-snapshot manifest for the 18 tracked code files. Do not present reconstructed hashes as original archive provenance.
 2. Keep the Batch 11 cross-space IPC QEMU transcript as a required regression and expand negative tests for capability rights, address-space teardown, IPC cancellation/timeouts, and scheduler hand-off.
 3. Define the target OMNI system composition beyond the current kernel image: bootloader hand-off, memory map, storage/filesystem, device/driver model, service manager, initial userspace, and recovery/debug path.
 4. Decide and document the disposition of `ExileKernel/` and the existing `Kernel/` components. Port required functionality; do not bulk-delete by directory name.
