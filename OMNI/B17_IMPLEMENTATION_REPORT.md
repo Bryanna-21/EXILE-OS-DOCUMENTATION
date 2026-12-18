@@ -12,7 +12,7 @@
 - **IMPLEMENTED:** bounded native user-space child-process creation and direct-child wait.
 - **TESTED:** hosted Rust tests, formatting, Clippy, Zig Batches 2–6 regressions, CMake default-target selection, and independent OMNI build-entry smoke test.
 - **VERIFIED IN QEMU:** full `pc` and `q35` boot suites, including separate B16 native-init regression and B17 native-spawn scenario.
-- **NOT YET MERGED:** implementation PR #302 is open and mergeable; repository-owner review and merge remain required.
+- **MERGED:** implementation PR #302 was merged into `main` at merge commit `9a45ab468023fd45cd9460b75b3dbfeaf01ac66e` on 2026-12-18.
 - **NOT CLAIMED:** B18 service supervision or B19 independent-system acceptance.
 
 ## Implementation
@@ -73,4 +73,4 @@ The QEMU harness also verifies that generated GRUB configuration contains the na
 
 ## Next dependency
 
-After PR #302 is reviewed and merged by the repository owner, re-read the latest `main` commit and CI state before beginning B18. Do not start B18 from an unmerged or stale B17 base.
+B17 is merged. Before beginning B18, re-read the latest `main` commit and CI state and verify that the merged B17 files remain present. Do not start B18 from an unmerged or stale base.
