@@ -1,6 +1,6 @@
 # Nebula Kernel — Phase 4: Scheduler Conformance
 
-**Status:** Test gate added; latest run pending. No production scheduler has been replaced.
+**Status:** Scheduler host conformance gate passed. No production scheduler has been replaced.
 
 **Main repository PR:** [#310 — Nebula Kernel: Phase 4 scheduler conformance gate](https://github.com/Bryanna-21/EXILE-OS/pull/310)
 
@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-Phase 2 selected EUK `dispatch::Cluster` as the provisional scheduler architecture candidate, while requiring OMNI's stronger lost-wakeup/ticket behavior to be preserved. Phase 4 begins verifying the real source implementations side by side. It does not treat passing independent test suites as proof of semantic equivalence.
+Phase 2 selected EUK `dispatch::Cluster` as the provisional scheduler architecture candidate, while requiring OMNI's stronger lost-wakeup/ticket behavior to be preserved. Phase 4 verifies the real source implementations side by side. It does not treat passing independent test suites as proof of semantic equivalence.
 
 ## 2. Executable host test gate
 
@@ -34,7 +34,21 @@ The path-filtered GitHub Actions workflow uses Rust 1.91.1.
 | Stack lifetime | Stack reclamation waits for incoming-stack switch completion; generation-bearing stack tokens | Stack canary and saved-RSP validation; scheduler commit/reap protocol | Preserve deferred reclamation, stack validation and no stale-stack reuse |
 | CPU ownership | Per-CPU kernels in `dispatch::Cluster`, remote wake/kick and never-run-only migration | Explicitly uniprocessor scheduler runtime | Keep OMNI's runtime evidence single-CPU; validate EUK per-CPU hooks separately from QEMU/hardware acceptance |
 
-## 4. Evidence boundaries
+## 4. Latest host-gate result
+
+GitHub Actions run `50329169195` completed successfully on the latest Phase 4 implementation head:
+
+- EUK production scheduler, dispatcher, stack and x86-64 context modules: **124 tests passed, 0 failed**.
+- OMNI Batch 7 scheduler/context-switch crate: **60 tests passed, 0 failed**.
+- EUK production modules compiled as `no_std`.
+- OMNI Batch 7 passed its `no_std` library check.
+- The GUARDIAN F6 scope/regression audit passed after adding only the two exact Nebula test paths.
+- The GUARDIAN A2 manifest integrity and regression workflow passed after its stale workflow byte/hash record was refreshed; strict SHA-256 verification remains enabled.
+- The A1–F6 combined regression/release-boundary audit passed.
+
+This is host execution, compilation and repository-audit evidence only. It is not ring-0, QEMU, AP-startup, SMP-hardware or physical-hardware acceptance.
+
+## 5. Evidence boundaries
 
 - **Host tests:** real Rust scheduler logic and host-executable context-switch assembly.
 - **no_std checks:** freestanding compilation of the selected modules/crate.
@@ -43,7 +57,7 @@ The path-filtered GitHub Actions workflow uses Rust 1.91.1.
 
 A passing host test does not prove ring-0 behavior, AP startup/offline recovery, IPI delivery, hardware FPU configuration or physical-hardware compatibility.
 
-## 5. Phase 4 exit criteria
+## 6. Phase 4 exit criteria
 
 - EUK scheduler, dispatcher, stack and assembly tests execute from production source.
 - OMNI scheduler and context-switch tests execute from production source.
@@ -52,11 +66,11 @@ A passing host test does not prove ring-0 behavior, AP startup/offline recovery,
 - Existing repository audits and test suites remain unchanged and pass.
 - No implementation is removed until the unified contract has equivalent or stronger tests and the selected runtime path is demonstrated.
 
-## 6. Not authorized in this phase
+## 7. Not authorized in this phase
 
 - No scheduler replacement in the boot path.
 - No syscall ABI or process identity changes.
 - No deletion of either scheduler or source tree.
 - No claims of QEMU or physical-hardware acceptance from this host gate.
 
-**Next step:** after the new gate passes, close any remaining gaps in the exact context-frame/FPU and wake-ticket semantics. Only then should a first production migration slice be proposed.
+**Next step:** reconcile the exact context-frame/FPU, thread-identity and wake-ticket semantics before proposing a production migration slice.
