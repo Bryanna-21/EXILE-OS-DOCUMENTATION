@@ -1,0 +1,7 @@
+Independent review 2026-12-22:
+Internal ctest changing into directory: build-release
+Test project build-release
+    Start 1: esm_tests
+1/1 Test #1: esm_tests ........................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
