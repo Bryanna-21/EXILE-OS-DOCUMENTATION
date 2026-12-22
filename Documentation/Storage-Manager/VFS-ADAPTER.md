@@ -130,4 +130,4 @@ No kernel-target, QEMU, or physical-hardware validation is claimed.
 
 ## 9. Next milestone
 
-Implement the **EXILE-OS FAT32 Read-Only Filesystem Driver** against the existing ESM block-device and VFS contracts. It must parse real FAT32 structures, provide bounded read-only operations, reject malformed/corrupt metadata safely, and use real disk-image fixtures. The driver must implement `FilesystemInstance::vfs_filesystem()` by exposing its actual VFS filesystem object.
+Implement the **EXILE-OS FAT32 Read-Only Filesystem Driver** against the existing ESM block-device and VFS contracts. It must parse real FAT32 structures, provide bounded read-only operations, reject malformed/corrupt metadata safely, and use real disk-image fixtures. The driver must implement `VfsFilesystemInstance::vfs_filesystem()` by exposing its actual VFS filesystem object.
