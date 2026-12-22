@@ -1,6 +1,6 @@
 # Testing
 
-The host test executable covers five groups: device registration and I/O bounds; MBR validation; GPT CRC, bounds and overlap handling; filesystem-driver and VFS mount lifecycle/error propagation; and concurrent block I/O.
+The host test executable covers six groups: device registration and I/O bounds; MBR validation; GPT CRC, bounds and overlap handling; filesystem-driver and VFS mount lifecycle/error propagation; concurrent block I/O; and re-entrant registry inspection from a filesystem probe.
 
 ## Reproduction
 
