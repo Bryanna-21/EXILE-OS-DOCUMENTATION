@@ -110,7 +110,7 @@ The feature branch adds `esm_vfs_adapter_tests.cpp`, linked against the actual `
 - Existing VFS regression tests.
 - New ESM/VFS adapter integration tests.
 
-The integration suite covers explicit type registration, sentinel-factory behavior, rejection of an instance without the typed VFS interface, successful mount, read-only propagation, failed-mount rollback, direct device-unregister protection, VFS-busy unmount retention, repeated lifecycle, concurrent lifecycle requests, and shared instance lifetime.
+The integration suite covers explicit type registration, sentinel-factory behavior, rejection of an instance without the typed VFS interface, ESM/driver/VFS type mismatch, successful mount, read-only propagation, failed-mount rollback, duplicate-mount rejection, direct device-unregister protection, VFS-busy unmount retention, repeated lifecycle, concurrent lifecycle requests, shared instance lifetime, and release of device pins after unmount.
 
 The code branch contains `Userland/StorageManager/INTEGRATION-SHA256SUMS`, a SHA-256 manifest for the changed source, test, CMake, and workflow files. The `Storage Manager VFS Integration` workflow uploads the combined Debug, Release, sanitizer, and GCC analyzer output as the `storage-manager-vfs-validation-logs` artifact (30-day retention).
 
