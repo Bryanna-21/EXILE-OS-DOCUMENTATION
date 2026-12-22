@@ -99,3 +99,7 @@ PR #390 is therefore **NOT ACCEPTED** at this snapshot. It must pass the complet
 - [ ] A new baseline SHA and full workflow run are recorded.
 
 **Current disposition:** Phase 0 remains IN PROGRESS. The baseline is known, one concrete EUK regression has a narrowly scoped repair candidate, and full-pipeline acceptance is pending.
+
+## 7. Repository protection visibility limitation
+
+The repository rulesets endpoints returned empty lists for both repositories. The branch-protection endpoints for `main` returned HTTP 403 (resource not accessible by the GitHub integration), so classic branch-protection settings and required-check configuration could not be independently inspected. No protection settings were changed. This remains an audit limitation; repository-owner confirmation or an authorized read is required before claiming branch-protection policy was verified.
