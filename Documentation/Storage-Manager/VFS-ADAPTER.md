@@ -125,7 +125,7 @@ No kernel-target, QEMU, or physical-hardware validation is claimed.
 - No syscall, IPC, service ABI, kernel bridge, or default boot-path change is introduced.
 - No `Kernel/` files are modified.
 - The adapter does not fabricate a filesystem implementation.
-- The repository currently has no production disk-backed filesystem driver implementing the new `vfs_filesystem()` hook. The adapter is concrete, but real disk mounting remains unavailable until a driver supplies the VFS filesystem object.
+- The repository currently has no production disk-backed filesystem driver implementing the adapter-side `VfsFilesystemInstance` interface. The adapter is concrete, but real disk mounting remains unavailable until a driver supplies the VFS filesystem object.
 - The VFS core's `MemoryFilesystem` is used only as a real VFS test implementation; it is not a disk filesystem and does not establish persistence.
 - No FAT32 parser or disk format support is included.
 - Host tests do not establish kernel, QEMU, or physical-hardware readiness.
