@@ -131,3 +131,7 @@ The repair in PR #390 now:
 - preserves the historical U4 delivery-baseline checks when a PR actually changes U4 deliverables.
 
 The updated PR head is `e73d2294435b66b6267dde7e9efd89f610efea72`. Consolidated CI run [51100976489](https://github.com/Bryanna-21/EXILE-OS/actions/runs/51100976489) has started; its exact-head result is pending. Phase 0 remains IN PROGRESS.
+
+### Exact-head rerun
+
+A final docstring correction in `audit_u4.py` updated the PR head to `b3089fa4fef74a14726e5397337a25f305740903`. The prior run 51100976489 was cancelled when PR #390 was closed/reopened to generate a new pull-request event, because the GitHub integration's branch update did not itself enqueue a new run. Run [51101166755](https://github.com/Bryanna-21/EXILE-OS/actions/runs/51101166755) is the exact-head run for `b3089fa4fef74a14726e5397337a25f305740903`; formatting and toolchain have passed, quality is running, and all later stages remain pending. The PR is open and unmerged.
