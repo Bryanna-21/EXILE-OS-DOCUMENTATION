@@ -8,7 +8,7 @@
 
 The merged ESM contract in `Userland/StorageManager/include/exile/storage/storage_manager.hpp` contains:
 
-- `FilesystemInstance`: a polymorphic object exposing only `type()` before this adapter.
+- `FilesystemInstance`: a polymorphic object exposing `type()`; the base ESM contract remains independent of VFS.
 - `FilesystemDriver::mount(..., shared_ptr<FilesystemInstance>&)`: creates the volume-specific instance.
 - `FilesystemRegistry`: registers and probes filesystem drivers.
 - `VfsMountApi`: abstract `mount(target, instance, read_only)` and `unmount(target)`.
@@ -26,7 +26,7 @@ The merged VFS contract in `Userland/VFS/include/exile/vfs/vfs.hpp` contains:
 | ESM | VFS | Adapter behavior |
 |---|---|---|
 | `FilesystemInstance::type()` | `Filesystem::type()` | Must match exactly; mismatch is rejected. |
-| `FilesystemInstance::vfs_filesystem()` | `shared_ptr<Filesystem>` | New typed exposure hook returns the actual VFS object. Null is unsupported. |
+| `VfsFilesystemInstance::vfs_filesystem()` | `shared_ptr<Filesystem>` | Adapter-side typed extension returns the actual VFS object. Instances not implementing it are unsupported. |
 | `FilesystemDriver::type()` | VFS registered type | Registered explicitly for supplied instances. |
 | `FilesystemDriver::mount()` | `Vfs::mount()` | ESM creates the instance; adapter passes that same object to VFS. |
 | ESM read-only flag/device/partition flags | `MountOptions::read_only` | Effective read-only is propagated to VFS. |
@@ -36,11 +36,11 @@ The existing VFS registration API requires a factory. The adapter registers a se
 
 ## 2. Ownership and lifetime
 
-The driver returns a `shared_ptr<FilesystemInstance>`. Its `vfs_filesystem()` method returns a `shared_ptr<exile::vfs::Filesystem>` owned by the same volume instance or otherwise safely shared by it. The adapter retains the ESM instance while mounted; VFS independently retains the filesystem pointer in its mount record and any open-file descriptors.
+The driver returns a `shared_ptr<FilesystemInstance>`. A VFS-capable instance also implements the adapter-side `VfsFilesystemInstance` interface; its `vfs_filesystem()` method returns a `shared_ptr<exile::vfs::Filesystem>` owned by the same volume instance or otherwise safely shared by it. The adapter retains the ESM instance while mounted; VFS independently retains the filesystem pointer in its mount record and any open-file descriptors.
 
 The adapter rejects a null VFS object and rejects a type mismatch. It does not create a substitute filesystem. On successful unmount, VFS first removes its mount record; only then does the adapter release its ESM instance reference. ESM then releases its own reference and the registry mount pin.
 
-A filesystem driver must ensure that its returned VFS filesystem object remains valid for every VFS reference. The recommended implementation is for the ESM instance to own the concrete VFS filesystem through `shared_ptr` and return that same shared object.
+A filesystem driver must ensure that its returned VFS filesystem object remains valid for every VFS reference. The recommended implementation is for the concrete ESM instance to inherit `VfsFilesystemInstance`, own the VFS filesystem through `shared_ptr`, and return that same shared object. The base `FilesystemInstance` interface does not include VFS headers or gain a VFS dependency.
 
 ## 3. Mount/unmount state machine
 
