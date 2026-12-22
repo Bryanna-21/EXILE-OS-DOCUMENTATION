@@ -24,6 +24,7 @@
 7. **Concurrency:** the Storage Manager operation mutex serializes manager lifecycle transitions; manager and adapter state maps are protected by their own mutexes.
 8. **Read-only propagation:** explicit, device, and partition read-only state are combined and passed to VFS mount options.
 9. **Error propagation:** VFS errors are mapped to the closest existing ESM error; unsupported permission/space distinctions are not silently converted to success.
+10. **Privilege boundary:** adapter construction requires explicit VFS credentials; it does not silently create a privileged mount context.
 
 ### Known architectural limitations
 
