@@ -101,7 +101,7 @@ The ESM error enum has no dedicated permission-denied, no-space, path-length, or
 
 The effective read-only flag is the OR of the explicit mount request, device read-only state, and partition read-only state. It is passed as `MountOptions{read_only, false, true}`. VFS enforces read-only at namespace and file-operation boundaries.
 
-VFS requires the mount target to exist as a directory in an already mounted parent filesystem, and mount/unmount credentials must be privileged. An open descriptor, nested mount, or working directory below the mount can cause VFS unmount to return `busy`; the adapter preserves its instance and ESM device pin in that case.
+VFS requires the mount target to exist as a directory in an already mounted parent filesystem, and mount/unmount credentials must be privileged. The adapter constructor requires explicit credentials and does not default to privileged credentials. An open descriptor, nested mount, or working directory below the mount can cause VFS unmount to return `busy`; the adapter preserves its instance and ESM device pin in that case.
 
 ## 7. Tests and validation
 
