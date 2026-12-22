@@ -32,7 +32,7 @@ The merged VFS contract in `Userland/VFS/include/exile/vfs/vfs.hpp` contains:
 | ESM read-only flag/device/partition flags | `MountOptions::read_only` | Effective read-only is propagated to VFS. |
 | ESM unmount | `Vfs::unmount()` | ESM ownership and device pin are released only after VFS confirms unmount. |
 
-A type-only `Vfs::register_type(std::string)` overload was added for volume-specific instances created by ESM. It registers no factory; `mount_new` returns `unsupported` for such a type. This avoids inventing a factory that cannot construct a filesystem without a selected device and partition.
+A type-only `Vfs::register_type(std::string)` overload was added for volume-specific instances created by ESM. It registers no factory; the current VFS `mount_new` implementation catches the empty factory invocation and reports `io`. The adapter never calls `mount_new` for ESM-owned instances. This avoids inventing a factory that cannot construct a filesystem without a selected device and partition.
 
 ## 2. Ownership and lifetime
 
@@ -104,7 +104,7 @@ VFS requires the mount target to exist as a directory in an already mounted pare
 
 ## 7. Tests and validation
 
-The feature branch adds `esm_vfs_adapter_tests.cpp`, linked against the actual `exile_vfs_core` library and its real `MemoryFilesystem` implementation. The Storage Manager CMake project now builds and registers:
+The feature branch adds `esm_vfs_adapter_tests.cpp`, linked against the actual `exile_vfs_core` library and its real `MemoryFilesystem` implementation. The Storage Manager CMake project now builds and registers, and the VFS core builds its type-registration implementation as a separate translation unit to avoid reformatting unrelated legacy VFS code:
 
 - Existing ESM regression tests.
 - Existing VFS regression tests.
