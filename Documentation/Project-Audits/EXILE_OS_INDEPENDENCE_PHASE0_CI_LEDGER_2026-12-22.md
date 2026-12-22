@@ -1,0 +1,101 @@
+# EXILE-OS independence programme — Phase 0 CI baseline
+
+**Snapshot date:** 2026-12-22  
+**Code repository:** `Bryanna-21/EXILE-OS`  
+**Documentation repository:** `Bryanna-21/EXILE-OS-DOCUMENTATION`  
+**Code baseline:** `af90c6b41e7cde0d7569dfcf29f44fd4afd6879f` (`main`)  
+**Phase 0 status:** IN PROGRESS — required consolidated CI is not green.
+
+This is a dated execution ledger, not an independence certification. It records only repository and workflow evidence inspected for this snapshot. Later results must be recorded against their exact commit SHAs.
+
+## 1. Repository and change-control audit
+
+| Item | Observed state |
+|---|---|
+| Main code repository default branch | `main` |
+| Documentation repository default branch | `main` |
+| Code baseline | `af90c6b41e7cde0d7569dfcf29f44fd4afd6879f` |
+| Code PRs before this repair | No open PRs returned by GitHub PR search |
+| Phase 0 repair | [PR #390](https://github.com/Bryanna-21/EXILE-OS/pull/390), branch `repair/phase0-euk-f3-diagnostic-2026-12-22` |
+| Repair head | `5f58e9f13d4301b1c3b9ddea9ec4056a21d0ed80` |
+| Documentation PRs already open | #16, #17, #18, #19 and #21; all reported mergeable at inspection |
+| Protected source paths | No `Kernel/` path was changed by PR #390 |
+| Default boot path | Unchanged by PR #390 |
+
+The documentation PRs are intentionally left open. The documentation repository returned no workflow runs for the inspected PR head SHAs; this is not evidence of passing CI.
+
+## 2. Consolidated pipeline architecture
+
+The code repository uses `.github/workflows/pipeline.yml` and reusable composite actions. The pipeline is staged rather than a single monolithic job.
+
+| Stage | Depends on | Produced artifact / evidence |
+|---|---|---|
+| Toolchain | — | `exile-toolchain-manifest` |
+| Rust formatting | — | Required formatting gate |
+| Quality | Toolchain + formatting | `exile-quality-evidence` |
+| EUK + GUARDIAN | Toolchain + quality | `exile-euk-evidence` |
+| OMNI Rust/Zig | Toolchain + quality | `exile-omni-evidence` |
+| Shared core | Toolchain + quality | `exile-core-evidence` |
+| Userland contract | Toolchain + quality | `exile-userland-status` |
+| Canonical kernel build | EUK + OMNI + shared core | `exile-kernel-elf`, `exile-variant-builds` |
+| Acceptance image | Kernel + userland | `exile-kernel-acceptance-image` |
+| Runtime acceptance | Image + quality | `exile-runtime-evidence` |
+
+The kernel-build action explicitly downloads and verifies the EUK, OMNI and shared-core evidence before producing the canonical kernel artifacts. The image stage consumes the kernel ELF and userland status artifacts. The runtime stage consumes the exact image artifact, quality evidence and variant-build manifest.
+
+Required downstream stages are dependency-gated. A failed prerequisite causes dependent jobs to be skipped; such skips must not be represented as successful runtime validation.
+
+## 3. Mainline CI baseline result
+
+Workflow: [EXILE OS CI Pipeline, run 51098387419](https://github.com/Bryanna-21/EXILE-OS/actions/runs/51098387419)  
+Commit: `af90c6b41e7cde0d7569dfcf29f44fd4afd6879f`
+
+| Job | Result |
+|---|---|
+| Rust formatting gate | PASS |
+| Toolchain artifact | PASS |
+| Quality evidence artifact | PASS |
+| OMNI Rust/Zig regression | PASS |
+| Shared scheduler/memory/interrupt/platform | PASS |
+| Userland integration status | PASS |
+| EUK and GUARDIAN regression | FAIL |
+| Kernel ELF artifact | SKIPPED (failed dependency) |
+| Kernel acceptance ISO | SKIPPED (failed dependency) |
+| Boot and runtime evidence | SKIPPED (failed dependency) |
+
+The EUK validation action reported 2,100 tests passed before `scripts/test_f3_config.py` failed. The failing assertion expected the high-half build guard to identify VM self-test fault injection, while the diagnostic named only generic fault injection. The failure was in the diagnostic contract; the incompatible build profile was already rejected. The underlying build restriction was not relaxed.
+
+## 4. Phase 0 repair candidate
+
+[PR #390](https://github.com/Bryanna-21/EXILE-OS/pull/390) changes one diagnostic string in `Nebula-Kernel/Source/EUK/scripts/build.py` to explicitly name VM self-test fault injection.
+
+The change preserves the rejection behavior and does not modify the default boot path, `Kernel/`, security gates, or acceptance criteria.
+
+At the time of this snapshot:
+- Exact-head formatting gate: PASS.
+- Toolchain artifact job: PASS.
+- Quality evidence job: IN PROGRESS.
+- Remaining downstream exact-head jobs: not yet reported as complete.
+
+PR #390 is therefore **NOT ACCEPTED** at this snapshot. It must pass the complete required pipeline on exact head. The repository owner retains merge control; this programme does not merge PRs.
+
+## 5. Evidence and status rules
+
+- Host tests, `no_std` builds, native kernel builds, QEMU boot, QEMU runtime and physical hardware are separate evidence classes.
+- A workflow definition, queued run, partial run or skipped dependent job is not a pass.
+- Evidence is reusable only when its exact tested tree and commit are identified.
+- No milestone is accepted solely because code exists or a workflow is green.
+- QEMU results do not establish physical-hardware support.
+- K5 release authorization remains false until real production cryptography, trusted-root provisioning, authenticated boot integration, durable anti-rollback and recovery backends, and all required security/runtime reviews are demonstrated.
+
+## 6. Phase 0 exit criteria
+
+- [ ] PR #390 complete required CI passes on its exact head.
+- [ ] Mainline required pipeline is green after the repair is merged by the repository owner.
+- [ ] All required pipeline stages execute or have explicitly documented, justified exclusions.
+- [ ] Artifact hand-offs are verified by consuming stages.
+- [ ] Failure diagnostics identify the actual failing command/test.
+- [ ] No required security or runtime gate is weakened.
+- [ ] A new baseline SHA and full workflow run are recorded.
+
+**Current disposition:** Phase 0 remains IN PROGRESS. The baseline is known, one concrete EUK regression has a narrowly scoped repair candidate, and full-pipeline acceptance is pending.
