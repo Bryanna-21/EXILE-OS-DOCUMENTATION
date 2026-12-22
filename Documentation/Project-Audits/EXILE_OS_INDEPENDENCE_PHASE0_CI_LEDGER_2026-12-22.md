@@ -103,3 +103,17 @@ PR #390 is therefore **NOT ACCEPTED** at this snapshot. It must pass the complet
 ## 7. Repository protection visibility limitation
 
 The repository rulesets endpoints returned empty lists for both repositories. The branch-protection endpoints for `main` returned HTTP 403 (resource not accessible by the GitHub integration), so classic branch-protection settings and required-check configuration could not be independently inspected. No protection settings were changed. This remains an audit limitation; repository-owner confirmation or an authorized read is required before claiming branch-protection policy was verified.
+
+## 8. Workflow inventory and duplication review
+
+The code repository's current `.github/workflows/` tree contains exactly three workflow files:
+
+| Workflow | Trigger | Role |
+|---|---|---|
+| `pipeline.yml` | Pull requests, pushes to `main` for tracked source/workflow paths, manual dispatch | Consolidated required build, quality, subsystem, artifact and runtime pipeline |
+| `toolchain.yml` | Manual dispatch and pushes to `main` touching `Toolchain/**` or the OMNI toolchain pin | Standalone toolchain build using the same composite toolchain action |
+| `release.yml` | Version tags matching `v*` | Separate tagged-release pipeline with a fail-closed K5/K7, installable-image and root-filesystem gate |
+
+**Potential duplicate:** a qualifying push to `main` that changes `Toolchain/**` starts both `pipeline.yml` and `toolchain.yml`. The consolidated pipeline already runs the same toolchain composite action and produces the artifact consumed by downstream stages. The standalone workflow remains useful for manual toolchain-only diagnosis, but its automatic push trigger duplicates work. No trigger was changed during this audit; any removal should be made as a separate CI change after confirming no external required-check consumer depends on the standalone workflow.
+
+The tagged release workflow is not a duplicate of the pull-request pipeline: it re-runs the stages on a release tag and publishes only when K5/K7 evidence, installable media and a produced userland root filesystem are all positively demonstrated. Its current gate deliberately blocks release when those requirements are absent.
