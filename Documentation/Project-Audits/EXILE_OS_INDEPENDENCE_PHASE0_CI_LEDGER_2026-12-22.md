@@ -117,3 +117,17 @@ The code repository's current `.github/workflows/` tree contains exactly three w
 **Potential duplicate:** a qualifying push to `main` that changes `Toolchain/**` starts both `pipeline.yml` and `toolchain.yml`. The consolidated pipeline already runs the same toolchain composite action and produces the artifact consumed by downstream stages. The standalone workflow remains useful for manual toolchain-only diagnosis, but its automatic push trigger duplicates work. No trigger was changed during this audit; any removal should be made as a separate CI change after confirming no external required-check consumer depends on the standalone workflow.
 
 The tagged release workflow is not a duplicate of the pull-request pipeline: it re-runs the stages on a release tag and publishes only when K5/K7 evidence, installable media and a produced userland root filesystem are all positively demonstrated. Its current gate deliberately blocks release when those requirements are absent.
+
+## 9. Follow-on exact-head CI finding — U4 audit scope
+
+The first PR #390 run (run 51099610281, exact head `5f58e9f13d4301b1c3b9ddea9ec4056a21d0ed80`) advanced past the F3 host-validation failure. Host validation passed with 2,100 tests and the selected host scope passed. Formatting, quality, OMNI, shared core and userland also passed.
+
+The EUK ownership audit then failed in `scripts/audit_u4.py`. Its historical U4 baseline check compared the entire current fork against a fixed upstream snapshot, so unrelated inherited differences in `Kernel/`, H1 and H2 failed a PR that changed only the build diagnostic. Its Cargo-manifest check also searched the full repository diff, even though the no-Cargo constraint applies specifically to EUK and the repository intentionally has other Rust workspaces.
+
+The repair in PR #390 now:
+- checks protected `Kernel/`, H1 and H2 paths against the actual PR diff from the `origin/main` merge base;
+- retains those checks for every PR, so touching protected paths still fails;
+- scopes the no-Cargo-manifest invariant to `Nebula-Kernel/Source/EUK`;
+- preserves the historical U4 delivery-baseline checks when a PR actually changes U4 deliverables.
+
+The updated PR head is `e73d2294435b66b6267dde7e9efd89f610efea72`. Consolidated CI run [51100976489](https://github.com/Bryanna-21/EXILE-OS/actions/runs/51100976489) has started; its exact-head result is pending. Phase 0 remains IN PROGRESS.
