@@ -25,7 +25,8 @@ The merged VFS contract in `Userland/VFS/include/exile/vfs/vfs.hpp` contains:
 
 | ESM | VFS | Adapter behavior |
 |---|---|---|
-| `FilesystemInstance::type()` | `Filesystem::type()` | Must match exactly; mismatch is rejected. |
+| `FilesystemDriver::type()` | `FilesystemInstance::type()` | Must match exactly; ESM rejects a mismatched driver result. |
+| `FilesystemInstance::type()` | `Filesystem::type()` | Must match exactly; the adapter rejects a mismatched VFS object. |
 | `VfsFilesystemInstance::vfs_filesystem()` | `shared_ptr<Filesystem>` | Adapter-side typed extension returns the actual VFS object. Instances not implementing it are unsupported. |
 | `FilesystemDriver::type()` | VFS registered type | Registered explicitly for supplied instances. |
 | `FilesystemDriver::mount()` | `Vfs::mount()` | ESM creates the instance; adapter passes that same object to VFS. |
