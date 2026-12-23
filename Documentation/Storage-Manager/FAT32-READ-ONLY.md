@@ -2,7 +2,7 @@
 
 ## Status
 
-The implementation is being introduced in EXILE-OS PR [#395](https://github.com/Bryanna-21/EXILE-OS/pull/395). This document describes the proposed driver at the current branch revision. It is not evidence of a completed kernel, QEMU, or hardware integration.
+The read-only driver is merged in EXILE-OS PR [#395](https://github.com/Bryanna-21/EXILE-OS/pull/395). A follow-up host disk-image regression is under review in [#396](https://github.com/Bryanna-21/EXILE-OS/pull/396). Neither change establishes a production kernel storage path or QEMU guest mount.
 
 Code location:
 
@@ -62,14 +62,20 @@ This is an initial read-only FAT32 implementation, not a complete FAT-family sta
 
 ## Host integration tests
 
-The image-backed tests construct standards-sized FAT32 volumes on a memory-backed block device, discover their MBR partitions through the existing Partition Manager, register the FAT32 driver, and mount through Storage Manager and the merged VFS adapter. They exercise VFS metadata lookup, directory enumeration, file reads crossing a fragmented cluster chain, read-only enforcement, cyclic-chain rejection, and malformed boot-sector rejection.
+The existing unit/integration tests construct standards-sized FAT32 volumes on a memory-backed block device, discover their MBR partitions through the Partition Manager, register the FAT32 driver, and mount through Storage Manager and the merged C++ VFS adapter. They exercise VFS metadata lookup, directory enumeration, reads across a fragmented cluster chain, read-only enforcement, cyclic-chain rejection, and malformed boot-sector rejection.
 
-The repository's Debug, Release, ASan/UBSan, GCC analyzer, Storage Manager, and VFS regression checks remain required. Their result must be taken from the exact PR #395 workflow run; this document does not pre-announce a passing result.
+Follow-up code PR [#396](https://github.com/Bryanna-21/EXILE-OS/pull/396) adds a file-backed block-device path. It writes a deterministic FAT32 fixture to a disk-image file, then reopens that file as a block device and exercises MBR discovery, mount, VFS lookup/read/enumeration, read-only capabilities, unmount, and device removal. This is host image-file integration; it is not a QEMU guest test and does not exercise a physical controller.
+
+## Runtime integration boundary
+
+The C++ Storage Manager and C++ VFS are currently host-testable components. The EUK kernel has a separate Rust block-I/O trait in `Nebula-Kernel/Source/EUK/src/block.rs`, but no production storage-controller driver is connected to it. The EUK `src/vfs.rs` module provides bounded node metadata and path validation; it is not a disk-backed VFS implementation and does not mount the C++ FAT32 driver. The userland `StorageMonitor` observes storage metadata through sysfs; it is not a block-device provider for ESM.
+
+Therefore, attaching a FAT32 image to QEMU would not make it visible to ESM inside the guest. A real guest mount requires an implemented controller driver, a defined kernel-to-userland block-device transport and ownership model, and a userland storage service wired to that transport and the OS's actual VFS. Those interfaces must be designed from the repository's existing process, IPC, device, and service contracts; this FAT32 change does not invent them. No QEMU disk-mount success is claimed.
 
 ## Next engineering steps
 
-1. Complete exact-branch CI and repair all compiler, test, sanitizer, and analyzer findings.
-2. Expand image tests for fragmented files, multi-cluster directories, VFAT names, invalid FAT links, cycles, truncated chains, and partition-boundary attacks.
-3. Add cross-checks for FAT copies and stronger VFAT sequence validation.
-4. Exercise real disk-image mounting in QEMU after a supported runtime block-device path exists.
-5. Consider a separate writable FAT32 milestone only after the read-only implementation is accepted and its corruption handling is well covered.
+1. Complete exact-branch CI for code PR #396 and repair any compiler, test, sanitizer, analyzer, or quality-gate findings.
+2. Build the missing production storage path: select and implement a supported QEMU storage controller against the existing PCI/resource and device-lifecycle policy; define and review the kernel/userland block-device transport and service lifecycle using established IPC/security contracts; connect a real userland filesystem service to the actual OS VFS.
+3. Add QEMU tests using a generated FAT32 disk image, covering device discovery, partition discovery, mount, directory enumeration, file reads, removal/unmount behavior, and corrupt-media rejection. Only report QEMU success when the guest executes those checks.
+4. Expand image tests for multi-cluster directories, VFAT sequence validation, invalid FAT links, truncated chains, and partition-boundary attacks.
+5. Consider writable FAT32 only after the read-only guest path and corruption handling are accepted.
