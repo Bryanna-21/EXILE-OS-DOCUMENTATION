@@ -62,9 +62,9 @@ This is an initial read-only FAT32 implementation, not a complete FAT-family sta
 
 ## Host integration tests
 
-The new image-backed test constructs a standards-sized FAT32 volume on a memory-backed block device, discovers its MBR partition through the existing Partition Manager, registers the FAT32 driver, mounts through Storage Manager and the merged VFS adapter, and reads a file through VFS. It also checks read-only behavior and malformed boot-sector rejection.
+The image-backed tests construct standards-sized FAT32 volumes on a memory-backed block device, discover their MBR partitions through the existing Partition Manager, register the FAT32 driver, and mount through Storage Manager and the merged VFS adapter. They exercise VFS metadata lookup, directory enumeration, file reads crossing a fragmented cluster chain, read-only enforcement, cyclic-chain rejection, and malformed boot-sector rejection.
 
-The repository's existing Debug, Release, ASan/UBSan, GCC analyzer, Storage Manager, and VFS regression checks remain required. Their result must be taken from the exact PR #395 workflow run; this document does not pre-announce a passing result.
+The repository's Debug, Release, ASan/UBSan, GCC analyzer, Storage Manager, and VFS regression checks remain required. Their result must be taken from the exact PR #395 workflow run; this document does not pre-announce a passing result.
 
 ## Next engineering steps
 
