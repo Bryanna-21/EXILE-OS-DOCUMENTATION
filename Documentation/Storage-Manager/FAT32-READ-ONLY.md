@@ -30,7 +30,7 @@ The driver checks the FAT32 boot-sector signature and rejects non-FAT32 BPB layo
 - The FAT32 minimum cluster-count threshold and root-cluster range.
 - Reserved FAT entries before exposing the filesystem.
 
-The implementation currently accepts one or two FAT copies and reads allocation entries from the first FAT. It does not perform writable FAT mirroring or repair.
+The implementation currently accepts one or two FAT copies only in mirrored mode and reads allocation entries from the first FAT. Volumes that select an active FAT with mirroring disabled are rejected. FAT-copy consistency is not compared, and the driver does not perform writable FAT mirroring or repair.
 
 ## Read and namespace behavior
 
